@@ -1,7 +1,8 @@
 #!/bin/sh
-# One command, one port: seeds the fictional database if it is missing, builds the static UI if it is missing, then
-# serves the API, the read-only contract (/health, /capabilities, /runs) and the UI on 127.0.0.1:${INKFALL_API_PORT:-5110}.
-# Used by `make serve` and by the Constellation's launcher. `make setup` once also downloads the embedding model that dense search needs.
+# One command, one port: seeds the fictional database if it is missing, builds the static UI if it is missing or older
+# than its sources, then serves the API, the read-only contract (/health, /capabilities, /runs) and the UI on
+# 127.0.0.1:${INKFALL_API_PORT:-5110}. Used by `make serve` and by the Constellation's launcher.
+# `make setup` once also downloads the embedding model that dense search needs.
 set -eu
 cd "$(dirname "$0")"
 PORT="${INKFALL_API_PORT:-5110}"
@@ -16,7 +17,8 @@ fi
 if [ ! -f data/inkfall.db ]; then
   .venv/bin/python -m inkfall.seed
 fi
-if [ ! -f web/out/index.html ]; then
+newer_source() { find web \( -name node_modules -o -name .next -o -path web/out -o -name next-env.d.ts -o -name '*.tsbuildinfo' \) -prune -o -type f -newer web/out/index.html -print | head -n 1; }
+if [ ! -f web/out/index.html ] || [ -n "$(newer_source)" ]; then
   if [ ! -x web/node_modules/.bin/next ] && ! (cd web && npm ci) >&2; then
     echo "run.sh: could not install web/node_modules - run make setup once" >&2
     exit 1

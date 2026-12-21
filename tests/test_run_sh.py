@@ -25,8 +25,12 @@ cp "{good}" .venv/bin/python
 def app(tmp_path):
     """A copy of run.sh in a folder with a space, with its database and built UI already there."""
     root = tmp_path / "The Inkfall Vault"
-    for d in ("data", "web/out", "web/node_modules"):
+    for d in ("data", "web/app", "web/out", "web/node_modules/.bin"):
         (root / d).mkdir(parents=True)
+    for source in ("web/app/page.tsx", "web/package.json", "web/node_modules/new.js"):
+        (root / source).touch()
+    os.utime(root / "web/app/page.tsx", (1, 1))
+    os.utime(root / "web/package.json", (1, 1))
     (root / "data/inkfall.db").touch()
     (root / "web/out/index.html").touch()
     shutil.copy(ROOT / "run.sh", root / "run.sh")
@@ -77,3 +81,15 @@ def test_when_it_cannot_be_rebuilt_it_says_what_to_do(app, uv):
     assert done.returncode == 1
     assert "make setup" in done.stderr
     assert "uvicorn" not in log
+
+
+@pytest.mark.parametrize(("built", "edited", "rebuilds"), [(100, 200, True), (200, 100, False)])
+def test_the_ui_is_rebuilt_only_when_a_source_is_newer_than_the_build(app, built, edited, rebuilds):
+    """It was built only when missing, so an updated checkout kept serving the old page."""
+    script(app / ".venv/bin/python", PYTHON_STUB.format(probe=0, log=app.parent / "log"))
+    script(app / "web/node_modules/.bin/next", f'#!/bin/sh\necho "next $*" >> "{app.parent / "log"}"\n')
+    os.utime(app / "web/out/index.html", (built, built))
+    os.utime(app / "web/app/page.tsx", (edited, edited))
+    done, log = start(app, uv="yes")
+    assert done.returncode == 0, done.stderr
+    assert ("next build" in log) is rebuilds
