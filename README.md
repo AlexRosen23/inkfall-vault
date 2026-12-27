@@ -2,6 +2,8 @@
 
 **Cited-answer document workbench**
 
+**Live demo:** https://inkfall.alextrosen.dev (a walkthrough of the real screens and recorded test reports; the app itself runs locally)
+
 The Inkfall Vault is a local evidence workbench for legal, finance and policy documents. An analyst asks a
 question such as "which notice period applies to this supply agreement today?". The server searches only the
 documents that analyst is allowed to read, and answers with sentences quoted word for word, each linked to the

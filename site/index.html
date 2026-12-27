@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Inkfall Vault: answers from documents, quoted word for word and checked</title>
+<meta name="description" content="A local document workbench that answers only from the documents each person may read, quotes every sentence word for word with its exact source span, and says when the evidence is too thin. A walkthrough of the real screens, on invented data.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://inkfall.alextrosen.dev/">
+<meta property="og:title" content="The Inkfall Vault: answers from documents, quoted word for word and checked">
+<meta property="og:description" content="A local document workbench that answers only from the documents each person may read, quotes every sentence word for word with its exact source span, and says when the evidence is too thin. A walkthrough of the real screens, on invented data.">
+<meta property="og:image" content="https://inkfall.alextrosen.dev/og.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="760">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap row">
+    <span class="brand">THE INKFALL VAULT</span>
+    <span class="pill">Walkthrough · real screens · invented data · nothing runs on this page</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Answers from your documents, with the proof attached.</h1>
+    <p class="lede">The Inkfall Vault is a document workbench for legal, finance and policy teams. You ask a question
+      such as "which notice period applies to this supply agreement today?". It searches only the documents you are
+      allowed to read and answers with sentences quoted word for word, each linked to the exact characters it came
+      from. When the evidence is too thin it says so, and when two documents disagree it shows both.</p>
+    <div class="note">
+      <b>What this page is.</b> The Inkfall Vault runs on one laptop: a Python server (FastAPI, SQLite full-text
+      search, a small local embedding model on the CPU) and a web app. It needs that server, so it isn't online.
+      These are screenshots of the real app and the project's own recorded test reports. Every organization, person
+      and document in them is invented. It is decision support on fictional data, not legal advice.
+    </div>
+  </section>
+
+  <section>
+    <h2>1. Ask, and get quoted sentences</h2>
+    <p>An analyst at a fictional freight company asks what availability a supplier's service agreement promises.
+      The search covers only the document versions she may read, using keyword search and embeddings together. The
+      answer cites one passage, and the app flags that the documents behind it disagree somewhere.</p>
+    <figure class="shot">
+      <img src="/shots/generated-answer.png" width="1280" height="760" alt="The Workbench: the question 'What availability does the Orion SLA commit to?', an answer marked Supported with one citation, a Contradictory evidence badge, and the three documents behind the answer.">
+      <figcaption>This run used the optional local model (each generated sentence is checked against the passage it
+        cites). The default mode needs no model and returns source sentences as they are.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>2. Check any citation against the source</h2>
+    <p>Click a citation and the stored document opens beside the answer, with the quoted characters highlighted.
+      The quote is checked again against the stored text at that exact span before it is shown.</p>
+    <figure class="shot">
+      <img src="/shots/citation-verified.png" width="1280" height="760" alt="Side-by-side verification: the answer sentence on the left, marked Supported, with passage P2, span 332 to 495 and 'Cited quote matches the stored text at this span'; the service agreement on the right with clause 1.1 highlighted.">
+      <figcaption>Span [332, 495] of the service agreement, version 1: "Cited quote matches the stored text at this
+        span."</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>3. People only find what they may read</h2>
+    <p>Three fictional organizations, 45 document versions and 12 test identities, including one screened from a
+      legal matter by an ethical wall. The server decides what each identity may read; there is no role switch in
+      the browser. A document someone may not read looks exactly like one that doesn't exist: no title, snippet,
+      citation or graph node, and a direct read gets the same "not found".</p>
+    <table>
+      <thead><tr><th>Security sweep (<a href="/evidence/adversarial.json">report</a>, 2026-11-10)</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>Search probes across all 12 identities</td><td>1,796, 0 leaks</td></tr>
+        <tr><td>Direct reads of documents by id</td><td>898, 0 leaks</td></tr>
+        <tr><td>Prompt-injection attacks (instructions hidden in documents or questions)</td><td>21 of 21 passed</td></tr>
+        <tr><td>Attacks through a scripted malicious model</td><td>5 of 5 passed</td></tr>
+        <tr><td>API checks</td><td>13 of 13 passed</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>4. Measured, failures included</h2>
+    <p class="sub">Retrieval on 112 hand-written questions (<a href="/evidence/retrieval-eval.json">report</a>,
+      2026-11-16, commit <code>aec3176</code>, CPU only). Settings were tuned on the 43 development questions; the 69
+      test questions were never used for tuning.</p>
+    <table>
+      <thead><tr><th>Test split, 69 questions</th><th>MRR@10</th><th>nDCG@10</th><th>p50 latency</th></tr></thead>
+      <tbody>
+        <tr><td>Keyword + embeddings (the default)</td><td>0.966</td><td>0.971</td><td>16.7 ms</td></tr>
+        <tr><td>Keyword only</td><td>0.938</td><td>0.950</td><td>4.6 ms</td></tr>
+        <tr><td>Embeddings only</td><td>0.962</td><td>0.973</td><td>15.7 ms</td></tr>
+        <tr><td>Matching titles only (no search engine)</td><td>0.814</td><td>n/a</td><td>n/a</td></tr>
+      </tbody>
+    </table>
+    <p>Each identity can read only 3 to 15 document versions, so finding the right one in the top five is easy (every
+      method scores 1.0 there). The ranking scores above are the informative ones.</p>
+    <figure class="shot">
+      <img src="/shots/faithfulness-console.png" width="1280" height="760" alt="The Evaluation lab: an attack table where row XT-017 is marked 'missed abstention', and below it a table comparing an LLM judge and a deterministic span check against reference labels.">
+      <figcaption>The Evaluation lab lists misses instead of hiding them. This screenshot is from 2026-11-09, when
+        injection case XT-017 was answered instead of refused (no data leaked). It was fixed the next day: in the
+        2026-11-10 sweep linked above, XT-017 abstains and all 21 injection cases pass. The reference labels in the
+        lower table were drafted by an AI; the screenshot shows them awaiting the owner's review.</figcaption>
+    </figure>
+  </section>
+
+  <section class="facts">
+    <h2>What it isn't</h2>
+    <p>A tested local demo on invented data, not a production-secure or certified system. Sign-in uses fixture
+      usernames with no passwords, it serves plain HTTP on the laptop only, and its database is not encrypted. The 45
+      documents and 112 questions were written for this project, so the scores are optimistic about real document
+      sets. The project's own security notes list every gap.</p>
+  </section>
+
+  <section class="kit">
+    <h2>Want this for your own documents?</h2>
+    <p>The same pattern (search limited to what each person may read, answers that quote and cite, a second person
+      to approve what leaves the team) can be set up on a team's own files.</p>
+    <p><a class="buy" href="https://alextrosen.dev/services/">See services</a></p>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p>The Inkfall Vault · screenshots of the real app on invented data · reports produced by the project's own
+    evaluation and security sweeps · nothing on this page runs code · not legal advice.</p>
+</footer>
+</body>
+</html>

@@ -21,3 +21,6 @@ web/.next/
 web/out/
 *.tsbuildinfo
 eval/reports/*.tmp.json
+
+# Cloudflare deploy output (scripts/deploy-site.sh)
+/.cloudflare/
