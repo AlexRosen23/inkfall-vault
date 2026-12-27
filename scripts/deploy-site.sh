@@ -46,12 +46,14 @@ audit() {
   while IFS= read -r -d '' f; do
     rel="${f#"$dir"/}"
     case "$rel" in .* | */.*) echo "dotfile: $rel"; bad=1 ;; esac
-    case "$rel" in *.html | *.css | og.png | shots/*.png | evidence/*.txt | evidence/*.json | robots.txt | sitemap.xml | _headers) ;; *) echo "not allowed in the site: $rel"; bad=1 ;; esac
+    case "$rel" in *.html | *.css | favicon.svg | og.png | shots/*.png | evidence/*.txt | evidence/*.json | robots.txt | sitemap.xml | _headers) ;; *) echo "not allowed in the site: $rel"; bad=1 ;; esac
     if [[ "$rel" != *.png ]] && grep -q -i -E '/Users/|alexrosen|atrosen1|@gmail\.com' "$f"; then echo "personal path or address in $rel"; bad=1; fi
     if [[ "$rel" == *.html ]]; then
       if grep -q -i '<script' "$f"; then echo "script in $rel"; bad=1; fi
       # Nothing may be loaded from another origin; plain <a> links out are fine.
-      if grep -o -i -E '<(img|link|iframe|source|video|audio|embed|object)[^>]*(src|href)="(https?:)?//' "$f" | grep -q .; then
+      # The page's own canonical link names this site and loads nothing.
+      if sed "s#<link rel=\"canonical\" href=\"$SITE_URL/\">##g" "$f" |
+        grep -o -i -E '<(img|link|iframe|source|video|audio|embed|object)[^>]*(src|href)="(https?:)?//' | grep -q .; then
         echo "loads from another origin: $rel"; bad=1
       fi
       local ref
@@ -66,15 +68,17 @@ audit() {
 self_test() {
   local t; t="$(mktemp -d)"; trap 'rm -rf "$t"' RETURN
   mkdir -p "$t/good/evidence" "$t/bad"
-  printf '<link rel="stylesheet" href="/site.css"><a href="/evidence/r.txt">r</a><a href="https://example.org/">x</a>' > "$t/good/index.html"
-  : > "$t/good/site.css"; : > "$t/good/evidence/r.txt"
+  printf '<link rel="canonical" href="%s/"><link rel="icon" href="/favicon.svg">' "$SITE_URL" > "$t/good/index.html"
+  printf '<link rel="stylesheet" href="/site.css"><a href="/evidence/r.txt">r</a><a href="https://example.org/">x</a>' >> "$t/good/index.html"
+  : > "$t/good/site.css"; : > "$t/good/favicon.svg"; : > "$t/good/evidence/r.txt"
   audit "$t/good" > "$t/good.out" || { echo "FAIL: clean site refused:"; cat "$t/good.out"; return 1; }
   printf '<script src="/x.js"></script><img src="https://cdn.example/a.png"><a href="/evidence/missing.txt">m</a>' > "$t/bad/index.html"
   printf 'p { background: url("/%s") }' "Users/someone/x.png" > "$t/bad/site.css"
   : > "$t/bad/notes.json"; : > "$t/bad/.env"
+  printf '<link rel="canonical" href="https://other.example/">' > "$t/bad/other.html"
   if audit "$t/bad" > "$t/bad.out"; then echo "FAIL: bad site passed"; return 1; fi
   local want
-  for want in 'script in index.html' 'loads from another origin: index.html' 'missing file: /evidence/missing.txt' \
+  for want in 'script in index.html' 'loads from another origin: index.html' 'loads from another origin: other.html' 'missing file: /evidence/missing.txt' \
     'personal path or address in site.css' 'not allowed in the site: notes.json' 'dotfile: .env'; do
     grep -q -F "$want" "$t/bad.out" || { echo "FAIL: audit did not report: $want"; cat "$t/bad.out"; return 1; }
   done
@@ -98,7 +102,7 @@ fi
 # 1. Assemble.
 rm -rf "$OUT"
 mkdir -p "$ASSETS/evidence" "$ASSETS/shots"
-cp "$ROOT/site/index.html" "$ROOT/site/site.css" "$ROOT/site/robots.txt" "$ROOT/site/sitemap.xml" "$ASSETS/"
+cp "$ROOT/site/index.html" "$ROOT/site/site.css" "$ROOT/site/favicon.svg" "$ROOT/site/robots.txt" "$ROOT/site/sitemap.xml" "$ASSETS/"
 cp "$ROOT/$SHARE_IMAGE" "$ASSETS/og.png"
 for s in "${SHOTS[@]}"; do cp "$ROOT/docs/media/$s.png" "$ASSETS/shots/$s.png"; done
 for e in "${EVIDENCE[@]}"; do cp "$ROOT/${e%%:*}" "$ASSETS/evidence/${e#*:}"; done
