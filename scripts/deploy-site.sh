@@ -24,7 +24,7 @@ SHOTS=(generated-answer citation-verified faithfulness-console)
 SHARE_IMAGE="docs/media/generated-answer.png"
 
 HEADERS="/*
-  Content-Security-Policy: default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
   Strict-Transport-Security: max-age=31536000
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
@@ -46,8 +46,8 @@ audit() {
   while IFS= read -r -d '' f; do
     rel="${f#"$dir"/}"
     case "$rel" in .* | */.*) echo "dotfile: $rel"; bad=1 ;; esac
-    case "$rel" in *.html | *.css | favicon.svg | og.png | shots/*.png | evidence/*.txt | evidence/*.json | robots.txt | sitemap.xml | _headers) ;; *) echo "not allowed in the site: $rel"; bad=1 ;; esac
-    if [[ "$rel" != *.png ]] && grep -q -i -E '/Users/|alexrosen|atrosen1|@gmail\.com' "$f"; then echo "personal path or address in $rel"; bad=1; fi
+    case "$rel" in *.html | *.css | favicon.svg | fonts/*.woff2 | fonts/*.txt | og.png | shots/*.png | evidence/*.txt | evidence/*.json | robots.txt | sitemap.xml | _headers) ;; *) echo "not allowed in the site: $rel"; bad=1 ;; esac
+    if [[ "$rel" != *.png && "$rel" != *.woff2 ]] && grep -q -i -E '/Users/|alexrosen|atrosen1|@gmail\.com' "$f"; then echo "personal path or address in $rel"; bad=1; fi
     if [[ "$rel" == *.html ]]; then
       if grep -q -i '<script' "$f"; then echo "script in $rel"; bad=1; fi
       # Nothing may be loaded from another origin; plain <a> links out are fine.
@@ -107,6 +107,9 @@ cp "$ROOT/$SHARE_IMAGE" "$ASSETS/og.png"
 for s in "${SHOTS[@]}"; do cp "$ROOT/docs/media/$s.png" "$ASSETS/shots/$s.png"; done
 for e in "${EVIDENCE[@]}"; do cp "$ROOT/${e%%:*}" "$ASSETS/evidence/${e#*:}"; done
 printf '%s' "$HEADERS" > "$ASSETS/_headers"
+
+mkdir -p "$ASSETS/fonts"
+cp "$ROOT"/site/fonts/* "$ASSETS/fonts/"
 
 # 2. Audit the exact folder that is uploaded.
 if ! problems="$(audit "$ASSETS")"; then printf 'Upload folder audit FAILED:\n%s\n' "$problems" >&2; exit 1; fi
