@@ -18,15 +18,17 @@
 <link rel="stylesheet" href="/site.css">
 </head>
 <body>
-<header class="top">
-  <div class="wrap row">
-    <span class="brand">THE INKFALL VAULT</span>
-    <span class="pill">Walkthrough · real screens · invented data · nothing runs on this page</span>
+<header class="masthead">
+  <div class="wrap">
+    <img class="logo" src="/favicon.svg" alt="" width="44" height="44">
+    <span class="brand">The Inkfall Vault</span>
+    <span class="edition"><span>Walkthrough</span> <span>real screens</span> <span>invented data</span> <span>nothing runs on this page</span></span>
   </div>
 </header>
 
 <main class="wrap">
   <section class="hero">
+    <p class="pull" aria-hidden="true">&ldquo;which notice period applies to this supply agreement today?&rdquo;</p>
     <h1>Answers from your documents, with the proof attached.</h1>
     <p class="lede">The Inkfall Vault is a document workbench for legal, finance and policy teams. You ask a question
       such as "which notice period applies to this supply agreement today?". It searches only the documents you are
@@ -46,7 +48,7 @@
       The search covers only the document versions she may read, using keyword search and embeddings together. The
       answer cites one passage, and the app flags that the documents behind it disagree somewhere.</p>
     <figure class="shot">
-      <img src="/shots/generated-answer.png" width="1280" height="760" alt="The Workbench: the question 'What availability does the Orion SLA commit to?', an answer marked Supported with one citation, a Contradictory evidence badge, and the three documents behind the answer.">
+      <div class="mount"><img src="/shots/generated-answer.png" width="1280" height="760" alt="The Workbench: the question 'What availability does the Orion SLA commit to?', an answer marked Supported with one citation, a Contradictory evidence badge, and the three documents behind the answer."></div>
       <figcaption>This run used the optional local model (each generated sentence is checked against the passage it
         cites). The default mode needs no model and returns source sentences as they are.</figcaption>
     </figure>
@@ -57,7 +59,7 @@
     <p>Click a citation and the stored document opens beside the answer, with the quoted characters highlighted.
       The quote is checked again against the stored text at that exact span before it is shown.</p>
     <figure class="shot">
-      <img src="/shots/citation-verified.png" width="1280" height="760" alt="Side-by-side verification: the answer sentence on the left, marked Supported, with passage P2, span 332 to 495 and 'Cited quote matches the stored text at this span'; the service agreement on the right with clause 1.1 highlighted.">
+      <div class="mount"><img src="/shots/citation-verified.png" width="1280" height="760" alt="Side-by-side verification: the answer sentence on the left, marked Supported, with passage P2, span 332 to 495 and 'Cited quote matches the stored text at this span'; the service agreement on the right with clause 1.1 highlighted."></div>
       <figcaption>Span [332, 495] of the service agreement, version 1: "Cited quote matches the stored text at this
         span."</figcaption>
     </figure>
@@ -69,8 +71,9 @@
       legal matter by an ethical wall. The server decides what each identity may read; there is no role switch in
       the browser. A document someone may not read looks exactly like one that doesn't exist: no title, snippet,
       citation or graph node, and a direct read gets the same "not found".</p>
+    <div class="ledger" role="region" aria-label="Security sweep results" tabindex="0">
     <table>
-      <thead><tr><th>Security sweep (<a href="/evidence/adversarial.json">report</a>, 2026-11-10)</th><th>Result</th></tr></thead>
+      <thead><tr><th>Security sweep<sup>&dagger;</sup></th><th>Result</th></tr></thead>
       <tbody>
         <tr><td>Search probes across all 12 identities</td><td>1,796, 0 leaks</td></tr>
         <tr><td>Direct reads of documents by id</td><td>898, 0 leaks</td></tr>
@@ -79,13 +82,13 @@
         <tr><td>API checks</td><td>13 of 13 passed</td></tr>
       </tbody>
     </table>
+    </div>
+    <p class="footnote"><sup>&dagger;</sup> Security sweep (<a href="/evidence/adversarial.json">report</a>, 2026-11-10).</p>
   </section>
 
   <section>
-    <h2>4. Measured, failures included</h2>
-    <p class="sub">Retrieval on 112 hand-written questions (<a href="/evidence/retrieval-eval.json">report</a>,
-      2026-11-16, commit <code>aec3176</code>, CPU only). Settings were tuned on the 43 development questions; the 69
-      test questions were never used for tuning.</p>
+    <h2>4. Measured, failures included<sup>&Dagger;</sup></h2>
+    <div class="ledger" role="region" aria-label="Retrieval scores" tabindex="0">
     <table>
       <thead><tr><th>Test split, 69 questions</th><th>MRR@10</th><th>nDCG@10</th><th>p50 latency</th></tr></thead>
       <tbody>
@@ -95,10 +98,14 @@
         <tr><td>Matching titles only (no search engine)</td><td>0.814</td><td>n/a</td><td>n/a</td></tr>
       </tbody>
     </table>
+    </div>
+    <p class="footnote"><sup>&Dagger;</sup> Retrieval on 112 hand-written questions (<a href="/evidence/retrieval-eval.json">report</a>,
+      2026-11-16, commit <code>aec3176</code>, CPU only). Settings were tuned on the 43 development questions; the 69
+      test questions were never used for tuning.</p>
     <p>Each identity can read only 3 to 15 document versions, so finding the right one in the top five is easy (every
       method scores 1.0 there). The ranking scores above are the informative ones.</p>
     <figure class="shot">
-      <img src="/shots/faithfulness-console.png" width="1280" height="760" alt="The Evaluation lab: an attack table where row XT-017 is marked 'missed abstention', and below it a table comparing an LLM judge and a deterministic span check against reference labels.">
+      <div class="mount"><img src="/shots/faithfulness-console.png" width="1280" height="760" alt="The Evaluation lab: an attack table where row XT-017 is marked 'missed abstention', and below it a table comparing an LLM judge and a deterministic span check against reference labels."></div>
       <figcaption>The Evaluation lab lists misses instead of hiding them. This screenshot is from 2026-11-09, when
         injection case XT-017 was answered instead of refused (no data leaked). It was fixed the next day: in the
         2026-11-10 sweep linked above, XT-017 abstains and all 21 injection cases pass. The reference labels in the
@@ -125,7 +132,8 @@
 <footer class="wrap foot">
   <p>The Inkfall Vault · screenshots of the real app on invented data · reports produced by the project's own
     evaluation and security sweeps · nothing on this page runs code · not legal advice.</p>
-  <p><a href="https://alextrosen.dev/privacy/">Privacy</a> · <a href="https://alextrosen.dev/terms/">Service terms</a></p>
+  <p><a href="https://alextrosen.dev/privacy/">Privacy</a> · <a href="https://alextrosen.dev/terms/#products">Terms</a></p>
+  <p class="by"><a href="https://alextrosen.dev">by Alex T. Rosen</a></p>
 </footer>
 </body>
 </html>
