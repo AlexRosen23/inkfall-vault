@@ -434,6 +434,7 @@ authentication and TLS; a Postgres backend.
 ## 9. Change log
 | Date | PR | Change |
 | --- | --- | --- |
+| 2026-12-28 | SEO | Walkthrough page: clearer title and heading, a short "answers you can check" section with links down the page, JSON-LD |
 | 2026-11-20 | (this PR) | Faithfulness labels: owner-approved recomputation. LF-010 reference label set to FAIL (`labels.jsonl` keeps `drafted_label: PASS`); judge-test metrics recomputed from the saved judge verdicts (no model re-run): TPR 0.946 → 0.944, TNR 0.933 → 0.875, labels 62/22 → 61/23 PASS/FAIL. The owner-review sample is now frozen so a label change cannot reshuffle it |
 | 2026-11-19 | #23 | Faithfulness labels: owner decision on LF-010 recorded as FAIL ($650 cited vs $680 in the v2 engagement letter) in `owner_review_flagged.csv`; reference label and metrics unchanged until the owner approves the recomputation |
 | 2026-11-16 | #21 | Faithfulness labels: AI second review of the 54 labels outside the owner's 30 (53 agree, LF-010 flagged for owner decision; not a human review, no label or metric changed) |
