@@ -3,19 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Inkfall Vault: answers from documents, quoted word for word and checked</title>
-<meta name="description" content="A local document workbench that answers only from the documents each person may read, quotes every sentence word for word with its exact source span, and says when the evidence is too thin. A walkthrough of the real screens, on invented data.">
+<title>Document Q&amp;A with verifiable citations | The Inkfall Vault</title>
+<meta name="description" content="Ask questions of your documents and get answers quoted word for word, limited to what each person may read. How The Inkfall Vault does it, on invented data.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://inkfall.alextrosen.dev/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://inkfall.alextrosen.dev/">
-<meta property="og:title" content="The Inkfall Vault: answers from documents, quoted word for word and checked">
-<meta property="og:description" content="A local document workbench that answers only from the documents each person may read, quotes every sentence word for word with its exact source span, and says when the evidence is too thin. A walkthrough of the real screens, on invented data.">
+<meta property="og:title" content="Document Q&amp;A with verifiable citations | The Inkfall Vault">
+<meta property="og:description" content="Ask questions of your documents and get answers quoted word for word, limited to what each person may read. How The Inkfall Vault does it, on invented data.">
 <meta property="og:image" content="https://inkfall.alextrosen.dev/og.png">
 <meta property="og:image:width" content="1280">
 <meta property="og:image:height" content="760">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"The Inkfall Vault","applicationCategory":"BusinessApplication","url":"https://inkfall.alextrosen.dev/","description":"A local document workbench that answers questions with word-for-word citations from the documents each person may read."}</script>
 </head>
 <body>
 <header class="masthead">
@@ -29,7 +30,7 @@
 <main class="wrap">
   <section class="hero">
     <p class="pull" aria-hidden="true">&ldquo;which notice period applies to this supply agreement today?&rdquo;</p>
-    <h1>Answers from your documents, with the proof attached.</h1>
+    <h1>Document Q&amp;A with citations: answers with the proof attached.</h1>
     <p class="lede">The Inkfall Vault is a document workbench for legal, finance and policy teams. You ask a question
       such as "which notice period applies to this supply agreement today?". It searches only the documents you are
       allowed to read and answers with sentences quoted word for word, each linked to the exact characters it came
@@ -40,6 +41,21 @@
       These are screenshots of the real app and the project's own recorded test reports. Every organization, person
       and document in them is invented. It is decision support on fictional data, not legal advice.
     </div>
+  </section>
+
+  <section id="how">
+    <h2>How do you get answers from documents that you can check?</h2>
+    <p>Quote, don't paraphrase, and decide who may read what before searching. In the default mode no language model
+      writes the answer:</p>
+    <ol>
+      <li>The server works out which document versions the asker may read, without looking at their content.</li>
+      <li>Only those are searched, with SQLite keyword search and a small embedding model on the CPU.</li>
+      <li>The answer is made of source sentences, each tied to the characters it came from and
+        <a href="#verify">checked against the stored text</a> before it is shown.</li>
+      <li>Weak evidence gets a "not enough evidence" answer, and documents that disagree are both shown.</li>
+    </ol>
+    <p>See <a href="#permissions">how the permission limits were tested</a> and
+      <a href="#measured">how well retrieval scores</a>.</p>
   </section>
 
   <section>
@@ -54,7 +70,7 @@
     </figure>
   </section>
 
-  <section>
+  <section id="verify">
     <h2>2. Check any citation against the source</h2>
     <p>Click a citation and the stored document opens beside the answer, with the quoted characters highlighted.
       The quote is checked again against the stored text at that exact span before it is shown.</p>
@@ -65,7 +81,7 @@
     </figure>
   </section>
 
-  <section>
+  <section id="permissions">
     <h2>3. People only find what they may read</h2>
     <p>Three fictional organizations, 45 document versions and 12 test identities, including one screened from a
       legal matter by an ethical wall. The server decides what each identity may read; there is no role switch in
@@ -86,7 +102,7 @@
     <p class="footnote"><sup>&dagger;</sup> Security sweep (<a href="/evidence/adversarial.json">report</a>, 2026-11-10).</p>
   </section>
 
-  <section>
+  <section id="measured">
     <h2>4. Measured, failures included<sup>&Dagger;</sup></h2>
     <div class="ledger" role="region" aria-label="Retrieval scores" tabindex="0">
     <table>

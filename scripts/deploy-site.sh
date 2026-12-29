@@ -22,6 +22,9 @@ EVIDENCE=(
 SHOTS=(generated-answer citation-verified faithfulness-console)
 # The share-card image.
 SHARE_IMAGE="docs/media/generated-answer.png"
+# The only script allowed: the page's JSON-LD data block, on its own line, matched by the SHA-256 of that line.
+# Change the JSON-LD and the hash must change with it.
+LD_JSON_SHA256="b726f3d194e8feb96770dc26dcb59c19336eb190251d2c1724aacfd7378fb16d"
 
 HEADERS="/*
   Content-Security-Policy: default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
@@ -49,7 +52,10 @@ audit() {
     case "$rel" in *.html | *.css | favicon.svg | fonts/*.woff2 | fonts/*.txt | og.png | shots/*.png | evidence/*.txt | evidence/*.json | robots.txt | sitemap.xml | _headers) ;; *) echo "not allowed in the site: $rel"; bad=1 ;; esac
     if [[ "$rel" != *.png && "$rel" != *.woff2 ]] && grep -q -i -E '/Users/|alexrosen|atrosen1|@gmail\.com' "$f"; then echo "personal path or address in $rel"; bad=1; fi
     if [[ "$rel" == *.html ]]; then
-      if grep -q -i '<script' "$f"; then echo "script in $rel"; bad=1; fi
+      local line
+      while IFS= read -r line; do
+        [[ "$(printf '%s\n' "$line" | shasum -a 256 | cut -d' ' -f1)" == "$LD_JSON_SHA256" ]] || { echo "script in $rel"; bad=1; }
+      done < <(grep -i '<script' "$f")
       # Nothing may be loaded from another origin; plain <a> links out are fine.
       # The page's own canonical link names this site and loads nothing.
       if sed "s#<link rel=\"canonical\" href=\"$SITE_URL/\">##g" "$f" |
